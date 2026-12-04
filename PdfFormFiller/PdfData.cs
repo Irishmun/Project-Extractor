@@ -16,17 +16,14 @@ namespace PdfFormFiller
     {
         const string DATE_REGEX = @"[0-9]{1,2}(-|/)[0-9]{1,2}(-|/)[0-9]{2,4}";
         //TODO:Fix Alias search
-        const string KEYWORD_FILE = @"Resources\Keywords.psv";
+        const string KEYWORD_FILE_TXT = @"Resources\Keywords.psv", KEYWORD_FILE_MD = @"Resources\Keywords-md.psv";
         static readonly string EXE_PATH = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
         static readonly string OUTPUT_DIRECTORY = Path.Combine(EXE_PATH, "Filled");
         /// <summary>Pdf keywords and the <see cref="_projectKeywords"/> that they have to fill </summary>
         private Dictionary<string, byte> _formKeys;
         private ProjectKeyword[] _projectKeywords;
+        private bool _usedMarkdownLast = false;
 
-        public PdfData()
-        {
-            ParseKeywordFile();
-        }
         /// <summary>Parses Project Keyword file</summary>
         /// <param name="path">path to file</param>
         public bool TryFillForm(string pdfPath, string projectPath, bool useAltFormKeys, out string outputPath)
@@ -34,32 +31,33 @@ namespace PdfFormFiller
             outputPath = string.Empty;
             if (File.Exists(pdfPath) == false || File.Exists(projectPath) == false)
             { return false; }
+            string fileExtension = Path.GetExtension(projectPath);
+            bool isMarkdown = fileExtension.Equals(".md", StringComparison.OrdinalIgnoreCase) || fileExtension.Equals(".markdown", StringComparison.OrdinalIgnoreCase);
             string[] fields = ReadFormFields(pdfPath);
-            //check if any form field can be filled
-            /*List<ProjectKeyword> validKeys = new List<ProjectKeyword>(_projectKeywords.Length);
-            foreach (ProjectKeyword item in _projectKeywords)
+
+            if (_projectKeywords == null || (_usedMarkdownLast && isMarkdown == false) || (!_usedMarkdownLast && isMarkdown == true))
             {
-                //no need to add any that are not to be used
-                if (item.UseInDocument == false)
-                { continue; }
-                //any fillable field should be checked
-                if (fields.Contains(item.FormKey))
-                { validKeys.Add(item); }
-            }*/
+                ParseKeywordFile(isMarkdown);
+                _usedMarkdownLast = isMarkdown;
+            }
 
             if (_projectKeywords.Length == 0)//no keys, can't fill anything
             { return false; }
             PdfDocument doc = OpenDoc(pdfPath, out PdfAcroForm form, out outputPath, Path.GetFileNameWithoutExtension(projectPath));
             if (doc == null)
             { return false; }
+
             string[] lines = File.ReadAllLines(projectPath);
-            string projectName = Path.GetFileNameWithoutExtension(projectPath).Replace("Aanvraag WBSO ", "").Trim();
-            if (TryGetProjectNumber(lines[0], out string projectNum, out int index))
+            if (isMarkdown && TryGetMarkdownTitle(lines[0], out string projectName))
+            {
+                form.GetField("Projectnaam").SetValue(projectName);
+            }
+            else if (TryGetProjectNumber(lines[0], out string projectNum, out int index))
             {
                 form.GetField("Projectnummer").SetValue(projectNum);
                 form.GetField("Projectnaam").SetValue(lines[0].Substring(index).Trim(' ', '-'));
             }
-            //TODO: fill form
+
             ProjectKeyword currentKey;
             for (int i = 0; i < lines.Length; i++)
             {
@@ -78,6 +76,7 @@ namespace PdfFormFiller
                         if (StartsWithKeyOrAlias(lines[j], form, out _))
                         //if (startsWithKeyword(lines[j], out _))
                         { break; }
+                        lines[j] = Regex.Replace(lines[j], @"([*]+)", string.Empty);
                         str.AppendLine(lines[j]);
                     }
                     i = j - 1;//next line has key, so don't skip it
@@ -95,7 +94,7 @@ namespace PdfFormFiller
                         }
                         iText.Forms.Fields.PdfFormField field = form.GetField(keyString);
                         string prevContent = field.GetValueAsString().Trim();
-                        field.SetValue(prevContent + " " + str.ToString().Trim());
+                        field.SetValue((prevContent + " " + str.ToString().Trim()).Trim());
                     }
                     continue;
                 }
@@ -126,8 +125,8 @@ namespace PdfFormFiller
                             }
 #if DEBUG
                             Debug.WriteLine($"filling \"{keyString}\" with: {content} and \"{dateString}\" with: {date}");
-#endif
-                            form.GetField(keyString).SetValue(content);
+#endif  
+                            form.GetField(keyString).SetValue(content.Trim('|'));
                             form.GetField(dateString).SetValue(date);
                         }
                     }
@@ -219,6 +218,7 @@ namespace PdfFormFiller
                 return found;
             }
         }
+
         public bool FillFormsWithNames(string pdfPath, out string outputPath)
         {
             outputPath = string.Empty;
@@ -245,9 +245,9 @@ namespace PdfFormFiller
             }
         }
 
-        internal void ParseKeywordFile()
+        internal void ParseKeywordFile(bool useMarkdown)
         {
-            string path = Path.Combine(EXE_PATH, KEYWORD_FILE);
+            string path = Path.Combine(EXE_PATH, useMarkdown ? KEYWORD_FILE_MD : KEYWORD_FILE_TXT);
             if (File.Exists(path) == false)
             { return; }
             string[] lines = File.ReadAllLines(path);
@@ -284,6 +284,17 @@ namespace PdfFormFiller
             return ReadFormFieldsDictionary(path).Keys.ToArray();
         }
 
+        private bool TryGetMarkdownTitle(string line, out string projectName)
+        {
+            projectName = line;
+            Match m = Regex.Match(line, @"^# WBSO-aanvraag (\d*) –");//get start of title
+            if (!m.Success)
+            { return false; }
+
+            projectName = line.Substring(m.Index + m.Length).Trim();
+            return true;
+        }
+
         private bool TryGetProjectNumber(string line, out string number, out int longestLength)
         {
             longestLength = 0;
@@ -291,6 +302,7 @@ namespace PdfFormFiller
             Match m = Regex.Match(line, @"^(Project )?((\d+[ .-:])*)");//get full length if needed
             if (!m.Success)
             { return false; }
+
             number = m.Value.Trim(' ', '.', '-', ':');
             longestLength = m.Length;
             return true;

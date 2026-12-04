@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 using System.Text;
 using System.Windows.Forms;
 
@@ -28,6 +29,12 @@ namespace PdfFormFiller
                 BT_GetPdfFields.Visible = true;
                 BT_DebugFillFields.Visible = true;
             }
+            this.Text = $"{this.Text} - V{AssemblyVersion()}";
+        }
+        private string AssemblyVersion()
+        {
+            Version ver = Assembly.GetExecutingAssembly().GetName().Version;
+            return String.Format("{0}.{1}.{2}", ver.Major, ver.Minor, ver.Build);
         }
 
         private void SetValuesFromSettings()
@@ -90,7 +97,7 @@ namespace PdfFormFiller
             //open file browser
             using (OpenFileDialog fd = new OpenFileDialog())
             {
-                fd.Filter = "Text file (*.txt)|*.txt|All files (*.*)|*.*";
+                fd.Filter = "Valid text files (*.txt; *.md; *.markdown))|*.txt;*.md;*.markdown|Text file (*.txt)|*.txt|Markdown file (*.md; *.markdown)|*.md;*.markdown|All files (*.*)|*.*";
                 if (!string.IsNullOrEmpty(TB_ProjectLocation.Text))
                 {
                     fd.FileName = TB_ProjectLocation.Text;

@@ -1,0 +1,11 @@
+﻿;;keyword|useInDocument|formKey|altKeyword|priority|Alias|isNumberedForm|hasDateValue|dateKey
+## Projectomschrijving|true|WbsoProjectomschrijving||1||false|false|
+## 1. Technische knelpunten (TK)|true|WbsoTWOVraag1||1||false|false|
+## 2. Technische oplossingsrichtingen (OR)|true|WbsoTWOVraag2||1||false|false|
+## 3. Programmeertalen, ontwikkelomgevingen en tools|true|WbsoBestaandeMethodenTechnieken||1||false|false|
+## 4. Technische nieuwheid|true|WbsoTWOVraag3|WbsoZelfOntwikkelenMethoden|1||false|false|
+"| Activiteit                                        | Datum gereed |"|true|Ontwikkeling||1||true|true|DatumGereed
+Fasering Werkzaamheden												  |true|Ontwikkeling||1||true|true|DatumGereed
+**Expliciet buiten scope:**|false
+---|false
+========[END PROJECTS]=========|false

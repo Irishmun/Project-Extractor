@@ -1,6 +1,6 @@
 using System;
+using System.Diagnostics;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace PdfFormFiller
@@ -27,6 +27,7 @@ namespace PdfFormFiller
             }
 #if DEBUG
             Settings.Instance.IsDebugMode = true;
+            Debug.WriteLine($"Starting Form Filler... (debugmode: {Settings.Instance.IsDebugMode}) (nogui: {!guiMode})");
 #endif
             if (guiMode == true)
             {

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace PdfFormFiller
 {
@@ -70,14 +71,50 @@ namespace PdfFormFiller
             proj = ProjectKeyword.BLANK_KEYWORD;
             if (text.IndexOf('|') < 0)
             { return false; }
-            string[] values = text.Split('|', StringSplitOptions.TrimEntries);
+            string[] values;
+            if (text.StartsWith("\""))//special case of text with pipes
+            {
+                bool ignorePipe = false;
+                string word = string.Empty;
+
+                List<string> divided = new List<string>();
+                foreach (char c in text)
+                {
+                    if (c == '|' &&
+                        !ignorePipe)
+                    {
+                        divided.Add(word);
+                        word = string.Empty;
+                    }
+                    else if (c == '"')
+                    {
+                        ignorePipe = !ignorePipe;
+                    }
+                    else
+                    {
+                        word += c;
+                    }
+                }
+                divided.Add(word);
+
+                values = divided.ToArray();
+
+                //values = values.Where(x => !string.IsNullOrEmpty(x)).ToArray();
+            }
+            else
+            {
+                values = text.Split('|', StringSplitOptions.TrimEntries);
+            }
+
             if (values.Length < 8 && values.Length != 2)//consider corrupt, don't parse
             { return false; }
+
             if (values.Length == 2)//don't use in document
             {
                 proj = new ProjectKeyword(values[0]);
                 return true;
             }
+
             if (bool.TryParse(values[1], out bool useInDoc) &&
                 int.TryParse(values[4], out int priority) &&
                 bool.TryParse(values[6], out bool isNumbered) &&
@@ -86,6 +123,7 @@ namespace PdfFormFiller
                 proj = new ProjectKeyword(values[0], useInDoc, values[2], values[3], priority, values[5], isNumbered, hasDate, values[8]);
                 return true;
             }
+
             return false;
         }
 
