@@ -100,7 +100,8 @@ namespace PdfFormFiller
                 }
 
                 i += 1;//current line has keyword, won't have date
-                for (int num = 1; num < 100; num++)//should not even reach 100
+                int num = 1;
+                for (int tries = 1; tries < 100; tries++)//should not even reach 100
                 {
                     //TODO: rework to search for next line with date before incrementing num
                     string keyString = key.FormKey + num.ToString();
@@ -128,6 +129,7 @@ namespace PdfFormFiller
 #endif  
                             form.GetField(keyString).SetValue(content.Trim('|'));
                             form.GetField(dateString).SetValue(date);
+                            num++;
                         }
                     }
                     else
