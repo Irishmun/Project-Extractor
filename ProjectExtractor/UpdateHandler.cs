@@ -49,7 +49,7 @@ namespace ProjectExtractor
             string latestTag = GetLatestRelease();
             try
             {
-                Match verNum = Regex.Match(latestTag, @"[\d|\.|\,]+");
+                Match verNum = Regex.Match(latestTag, @"[[0-9]|\.|\,]+");
                 Version latest = Version.Parse(verNum.Value);
                 if (ver.CompareTo(latest) < 0)
                 {

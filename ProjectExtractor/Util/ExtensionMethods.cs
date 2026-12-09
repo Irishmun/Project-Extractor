@@ -170,7 +170,7 @@ namespace ProjectExtractor.Util
             if (removePeriod == true)
             {
                 //Remove period from name
-                Match m = Regex.Match(name, @"^(\d+[ .-])*");
+                Match m = Regex.Match(name, @"^([0-9]+[ .-])*");
                 if (m.Success)
                 {
                     name = name.Substring(m.Length);

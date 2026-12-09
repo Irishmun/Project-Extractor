@@ -417,7 +417,7 @@ namespace ProjectExtractor.Extractors.FullProject
                     string projTitle = RevThreeTryGetProjecTitle(Lines, ProjectStartIndexes[project], EndProject, out _);
                     string fileName = Path.GetFileNameWithoutExtension(file).Replace(companyName, projTitle).Trim();
                     fileName = fileName.Replace(" - Projecten", string.Empty).Trim();
-                    Match m = Regex.Match(fileName, @"([Pp]roject)?( ISQ-)\d*(: )?");
+                    Match m = Regex.Match(fileName, @"([Pp]roject)?( ISQ-)[0-9]*(: )?");
                     if (m.Success)
                     {
                         fileName = fileName.Replace(m.Value, string.Empty);
@@ -688,7 +688,7 @@ namespace ProjectExtractor.Extractors.FullProject
                 for (int i = 0; i < searchLength; ++i)
                 {
                     if (comparisonWords[i].Equals(checkWords[i]) ||
-                       (hasVarying == true && comparisonWords[i].Equals(ProjectSection.VARYING_SPECIAL) && Regex.IsMatch(checkWords[i], @"\d*")))
+                       (hasVarying == true && comparisonWords[i].Equals(ProjectSection.VARYING_SPECIAL) && Regex.IsMatch(checkWords[i], @"[0-9]*")))
                     {//check if words at index match. If they don't the previous index was the last matching part of the sentence.
 
                         lastCorrect = i;

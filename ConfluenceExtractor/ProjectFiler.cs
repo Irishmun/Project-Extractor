@@ -87,7 +87,7 @@ namespace ConfluenceExtractor
                     if (!lastLine.Contains("[END PROJECTS]"))
                     { continue; }//has name, but still isn't PDF project
                     name = name.Substring(0, name.IndexOf(projectSuffix)).Trim();
-                    Match match = Regex.Match(name, @"([aA]anvraag WBSO) \d* ((\d*-\d*))?");
+                    Match match = Regex.Match(name, @"([aA]anvraag WBSO) [0-9]* (([0-9]*-[0-9]*))?");
                     if (match.Success == false)
                     { continue; }
                     string companyName = name.Substring(match.Length).Trim();

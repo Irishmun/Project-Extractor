@@ -15,7 +15,7 @@ namespace ProjectExtractor.Extractors
         public const string PROJECT_SUFFIX = " - Projecten";
         protected const string ContinuationString = "dit project is een voortzetting van een vorig project";
         protected const string ContinuationStringAfterRevFive = "dit is een doorlopend project.";
-        protected const string PageRegex = @"Pagina \d* van \d*";
+        protected const string PageRegex = @"Pagina [0-9]* van [0-9]*";
         protected string[] Lines;
 
         private readonly char[] _removeCharacters = new char[] { ' ', '\r', '\n' };//whitespaces, carriage returns and linefeeds

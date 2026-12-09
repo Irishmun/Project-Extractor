@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+
 #if DEBUG
 using System.Diagnostics;
 #endif
@@ -15,6 +16,7 @@ namespace PdfFormFiller
     internal class PdfData
     {
         const string DATE_REGEX = @"[0-9]{1,2}(-|/)[0-9]{1,2}(-|/)[0-9]{2,4}";
+        public const string VARYING_SPECIAL = "<d>";
         //TODO:Fix Alias search
         const string KEYWORD_FILE_TXT = @"Resources\Keywords.psv", KEYWORD_FILE_MD = @"Resources\Keywords-md.psv";
         static readonly string EXE_PATH = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
@@ -70,16 +72,36 @@ namespace PdfFormFiller
                 if (key.IsNumberedForm == false)
                 {//write all lines untill next key is found
                     StringBuilder str = new StringBuilder();
-                    int j;
-                    for (j = i + 1; j < lines.Length; j++)
+                    if (key.ValueAfterKey)
                     {
-                        if (StartsWithKeyOrAlias(lines[j], form, out _))
-                        //if (startsWithKeyword(lines[j], out _))
-                        { break; }
-                        lines[j] = Regex.Replace(lines[j], @"([*]+)", string.Empty);
-                        str.AppendLine(lines[j]);
+                        string value = lines[i].Substring(key.Keyword.Length);
+                        if (key.HasDateValue && TryGetDateString(lines[i], string.Empty, out string date, out _))
+                        {
+                            value = date;
+                        }
+                        str.Append(value.Trim().Trim('`'));
                     }
-                    i = j - 1;//next line has key, so don't skip it
+                    else
+                    {
+
+                        int j;
+                        for (j = i + 1; j < lines.Length; j++)
+                        {
+                            string nextLine = lines[j];
+                            if (StartsWithKeyOrAlias(nextLine, form, out ProjectKeyword newKey) && !newKey.JustRemove)
+                            //if (startsWithKeyword(lines[j], out _))
+                            {
+                                break;
+                            }
+                            if (newKey.JustRemove)//"remove" current line, but keep going
+                            {
+                                continue;
+                            }
+                            nextLine = Regex.Replace(nextLine, @"([*]+)", string.Empty);
+                            str.AppendLine(nextLine.Trim('`'));
+                        }
+                        i = j - 1;//next line has key, so don't skip it
+                    }
                     //fill key
 #if DEBUG
                     Debug.WriteLine($"filling \"{key.FormKey}\" with: {str.ToString().Trim()}");
@@ -112,18 +134,9 @@ namespace PdfFormFiller
                     if (key.HasDateValue == true)
                     {//get date and put that in date field
                      //get date value as separate string, put it in DateKey field
-                        Match match = Regex.Match(lines[i], DATE_REGEX);
-                        string date;
-                        string content;
-                        if (match.Success == true)
+                        if (TryGetDateString(lines[i], lines[i + 1], out string date, out string content))
                         {//safest
-                            date = match.Value;
-                            content = lines[i].Substring(0, match.Index).Trim();
-                            if (!string.IsNullOrWhiteSpace(lines[i + 1]) && !Regex.IsMatch(lines[i + 1], DATE_REGEX))
-                            {//not empty, but also not a date. Add to this sentence
-                                content += " " + lines[i + 1].Trim();
-                                i += 1;//can skip next line
-                            }
+                            i++;
 #if DEBUG
                             Debug.WriteLine($"filling \"{keyString}\" with: {content} and \"{dateString}\" with: {date}");
 #endif  
@@ -210,7 +223,8 @@ namespace PdfFormFiller
                 {
                     if (string.IsNullOrWhiteSpace(property(item)))
                     { continue; }
-                    if (line.StartsWith(property(item), StringComparison.OrdinalIgnoreCase))
+                    if (line.StartsWith(property(item), StringComparison.OrdinalIgnoreCase) ||
+                    (item.HasRegex == true && Regex.IsMatch(line, property(item))))
                     {
                         found = true;
                         if (property(item).Length > property(key).Length)
@@ -218,6 +232,21 @@ namespace PdfFormFiller
                     }
                 }
                 return found;
+            }
+            bool TryGetDateString(string line, string nextLine, out string date, out string content)
+            {
+                Match match = Regex.Match(line, DATE_REGEX);
+                date = content = string.Empty;
+                if (match.Success == true)
+                {//safest
+                    date = match.Value;
+                    content = line.Substring(0, match.Index).Trim();
+                    if (!string.IsNullOrWhiteSpace(nextLine) && !Regex.IsMatch(nextLine, DATE_REGEX))
+                    {//not empty, but also not a date. Add to this sentence
+                        content += " " + nextLine.Trim();
+                    }
+                }
+                return match.Success;
             }
         }
 
@@ -289,7 +318,7 @@ namespace PdfFormFiller
         private bool TryGetMarkdownTitle(string line, out string projectName)
         {
             projectName = line;
-            Match m = Regex.Match(line, @"^# WBSO-aanvraag (\d*) –");//get start of title
+            Match m = Regex.Match(line, @"^((# WBSO-aanvraag)|(# Projectformulier WBSO)) (\d*\s*)–");//get start of title
             if (!m.Success)
             { return false; }
 
@@ -301,7 +330,7 @@ namespace PdfFormFiller
         {
             longestLength = 0;
             number = line;
-            Match m = Regex.Match(line, @"^(Project )?((\d+[ .-:])*)");//get full length if needed
+            Match m = Regex.Match(line, @"^(Project )?(([0-9]+[ .-:])*)");//get full length if needed
             if (!m.Success)
             { return false; }
 

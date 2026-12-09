@@ -1,11 +1,36 @@
-﻿;;keyword|useInDocument|formKey|altKeyword|priority|Alias|isNumberedForm|hasDateValue|dateKey
-## Projectomschrijving|true|WbsoProjectomschrijving||1||false|false|
-## 1. Technische knelpunten (TK)|true|WbsoTWOVraag1||1||false|false|
-## 2. Technische oplossingsrichtingen (OR)|true|WbsoTWOVraag2||1||false|false|
-## 3. Programmeertalen, ontwikkelomgevingen en tools|true|WbsoBestaandeMethodenTechnieken||1||false|false|
-## 4. Technische nieuwheid|true|WbsoTWOVraag3|WbsoZelfOntwikkelenMethoden|1||false|false|
-"| Activiteit                                        | Datum gereed |"|true|Ontwikkeling||1||true|true|DatumGereed
-Fasering Werkzaamheden												  |true|Ontwikkeling||1||true|true|DatumGereed
-**Expliciet buiten scope:**|false
----|false
-========[END PROJECTS]=========|false
+﻿;;keyword|hasRegex|useInDocument|justRemove|valueAfterKey|formKey|altKeyword|priority|Alias|isNumberedForm|hasDateValue|dateKey
+- **Bedrijfsnaam aanvrager** (`Bedrijfsnaam`):|false|true|false|true|Bedrijfsnaam||1||false|false|
+- **KVK-nummer** (`KvK-nummer`):|false|true|false|true|KvK-nummer||1||false|false|
+- **Projectnummer** (`Projectnummer`):|false|true|false|true|Projectnummer||1||false|false|
+- **Projecttitel** (`Projectnaam`):|false|true|false|true|Projectnaam||1||false|false|
+- **Startdatum project** (`DatumStart`):|false|true|false|true|DatumStart||1||false|true|
+## Projectomschrijving|false|true|false|false|WbsoProjectomschrijving||1||false|false|
+## Update project|false|true|false|false|WbsoToelichtingWijzigingPlanning||1||false|false|
+## Samenwerking|false|false|false
+## Start project|false|false|false
+## 1. Technische knelpunten (TK)|false|true|false|false|WbsoTWOVraag1||1||false|false|
+### 1. Technische knelpunten|false|true|false|false|WbsoTWOVraag1||1||false|false|
+## 2. Technische oplossingsrichtingen (OR)|false|true|false|false|WbsoTWOVraag2||1||false|false|
+### 2. Technische oplossingsrichtingen|false|true|false|false|WbsoTWOVraag2||1||false|false|
+## 3. Programmeertalen, ontwikkelomgevingen en tools|false|true|false|false|WbsoBestaandeMethodenTechnieken||1||false|false|
+### 3. Technische nieuwheid|false|true|false|false|WbsoTWOVraag3|WbsoZelfOntwikkelenMethoden|1||false|false|
+## 4. Technische nieuwheid|false|true|false|false|WbsoTWOVraag3|WbsoZelfOntwikkelenMethoden|1||false|false|
+### Technische knelpunten programmatuur|false|true|false|false|WbsoBeschrijvingTechnischProbleem||1||false|false|
+### Oplossingsrichtingen programmatuur|false|true|false|false|WbsoGekozenOplossingsrichting||1||false|false|
+### Programmeertalen, ontwikkelomgevingen en tools|false|true|false|false|WbsoBestaandeMethodenTechnieken||1||false|false|
+### Technische nieuwheid programmatuur|false|true|false|false|WbsoZelfOntwikkelenMethoden||1||false|false|
+"| Activiteit                                        | Datum gereed |"|false|true|false|false|Ontwikkeling||1||true|true|DatumGereed
+## Fasering werkzaamheden|false|true|false|false|Ontwikkeling||1||true|true|DatumGereed
+## Specifieke vragen ontwikkeling|false|false|false
+**Expliciet buiten scope:**|false|false|false
+`WbsoProjectomschrijving` \(max. [0-9]* tekens\)|true|false|true
+`WbsoToelichtingWijzigingPlanning` \(max. [0-9]* tekens\)|true|false|true
+`WbsoTWOVraag1` \(max. [0-9]* tekens\)|true|false|true
+`WbsoTWOVraag2` \(max. [0-9]* tekens\)|true|false|true
+`WbsoTWOVraag3` \(max. [0-9]* tekens\)|true|false|true
+`WbsoBeschrijvingTechnischProbleem` \(max. [0-9]* tekens\)|true|false|true
+`WbsoGekozenOplossingsrichting` \(max. [0-9]* tekens\)|true|false|true
+`WbsoBestaandeMethodenTechnieken` \(max. [0-9]* tekens\)|true|false|true
+`WbsoZelfOntwikkelenMethoden` \(max. [0-9]* tekens\)|true|false|true
+---|false|false|false
+========[END PROJECTS]=========|false|false|false

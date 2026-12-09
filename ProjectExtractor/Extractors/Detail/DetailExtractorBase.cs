@@ -67,7 +67,7 @@ namespace ProjectExtractor.Extractors.Detail
         /// <returns>hours as a string</returns>
         protected string GetHoursFromRevisionTwo(string line)
         {
-            Match match = Regex.Match(line, @"\d+$");
+            Match match = Regex.Match(line, @"[0-9]+$");
             if (!string.IsNullOrWhiteSpace(match.Value))
             {//if a project title has been found, break out of loop
                 return match.Value;
